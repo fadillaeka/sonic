@@ -227,6 +227,13 @@ window.SonicZK = window.SonicZK || {};
         btn.classList.toggle("is-confirmed", state.amountConfirmed && idx === state.focusedIndex);
       });
     }
+    const fixedInfo = document.getElementById("m03-fixed-info");
+    if (fixedInfo) {
+      fixedInfo.style.display = isFixed ? "block" : "none";
+      if (isFixed) {
+        fixedInfo.innerHTML = "Tagihan kasir: <strong>" + formatIDR(sc.amount) + "</strong> — Lakukan Air Pinch (Oke) lalu verifikasi.";
+      }
+    }
 
     const authCta = document.getElementById("m03-auth-cta");
     if (authCta) authCta.textContent = getAuthMeta().cta;
@@ -300,6 +307,9 @@ window.SonicZK = window.SonicZK || {};
   function renderKeypad() {
     const grid = document.getElementById("spatial-keypad-grid");
     if (!grid) return;
+    const sc = getScenario();
+    const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    grid.style.display = isFixed ? "none" : "grid";
     const keys = window.SonicZK.DATA.SPATIAL_KEYPAD;
     const amounts = getMenuAmounts();
     grid.innerHTML = keys.map(function (k, idx) {
@@ -525,6 +535,10 @@ window.SonicZK = window.SonicZK || {};
     window.SonicZK.GestureEngine.triggerVisual("pinch");
     window.SonicZK.AudioEngine.playPinchClick(node.pan, node.pitch);
     window.SonicZK.RadarView.pulseWaveform();
+    const vStatus = document.getElementById("m03-verify-status");
+    if (vStatus && !state.localVerified) {
+      vStatus.textContent = "Nominal " + formatIDR(amt) + " dipilih. Lanjutkan verifikasi di bawah.";
+    }
     appendEventLog("GESTUR", "Air Pinch (Oke): nominal " + formatIDR(amt) + " dipilih. Lanjutkan verifikasi di HP.", "audio");
     renderKeypad();
     renderTelemetry();
@@ -935,10 +949,10 @@ window.SonicZK = window.SonicZK || {};
         const dir = btn.getAttribute("data-dir");
         window.SonicZK.AudioEngine.unlock();
         window.SonicZK.AudioEngine.playDirectionCue(dir);
+        document.querySelectorAll(".m-dir-btn").forEach(function (b) {
+          b.setAttribute("aria-pressed", "false");
+        });
         btn.setAttribute("aria-pressed", "true");
-        window.setTimeout(function () {
-          btn.setAttribute("aria-pressed", "false");
-        }, 650);
         appendEventLog("AUDIO", "Tes arah suara: " + dir.toUpperCase() + ".", "audio");
       });
     });

@@ -13,9 +13,9 @@ window.SonicZK.DATA = {
   },
 
   AUTH_METHODS: [
-    { id: "fingerprint", label: "Phone Fingerprint",        cta: "Tahan untuk Verifikasi Sidik Jari" },
-    { id: "gesture",     label: "Secret Gesture Pattern",   cta: "Uji Pola Gestur (Kiri-Kanan-Tengah)" },
-    { id: "clicker",     label: "Pocket Clicker Sequence",  cta: "Gunakan Panel Tombol Saku" }
+    { id: "fingerprint", label: "Phone Fingerprint",        cta: "Authorize with Phone Fingerprint" },
+    { id: "gesture",     label: "Secret Gesture Pattern",   cta: "Confirm Secret Gesture Pattern" },
+    { id: "clicker",     label: "Pocket Clicker Sequence",  cta: "Submit Pocket Clicker Sequence" }
   ],
 
   SPATIAL_DIRECTIONS: {

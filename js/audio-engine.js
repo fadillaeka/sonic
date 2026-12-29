@@ -182,6 +182,11 @@ window.SonicZK = window.SonicZK || {};
       };
       const item = map[dir] || map.center;
       if (perspective === "bystander") return;
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(dir === "center" ? [25, 20, 25] : 30);
+        }
+      } catch (_) {}
       playTone({ freq: item.freq, dir: dir, duration: 0.22, gain: 0.24, type: "sine" });
       setTimeout(function () {
         speak(item.spoken);
@@ -191,6 +196,11 @@ window.SonicZK = window.SonicZK || {};
     playSpatialFocus: function (node) {
       if (!node || perspective === "bystander") return;
       const dir = node.dir || (node.pan < -0.2 ? "left" : node.pan > 0.2 ? "right" : "center");
+      try {
+        if (navigator && typeof navigator.vibrate === "function") {
+          navigator.vibrate(dir === "center" ? [25, 20, 25] : 30);
+        }
+      } catch (_) {}
       playTone({
         freq: node.pitch,
         endFreq: node.pitch * 1.03,
