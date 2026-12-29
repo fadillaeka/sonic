@@ -24,6 +24,7 @@ window.SonicZK = window.SonicZK || {};
     focusedIndex: 1,
     selectedDir: "center",
     selectedAmount: 500000,
+    atmStep: "service", // "service" | "amount"
     amountConfirmed: false,
     localVerified: false,
     forceVerifyFail: false,
@@ -207,6 +208,7 @@ window.SonicZK = window.SonicZK || {};
 
     const amounts = getMenuAmounts();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    const isServiceStep = sc.id === "atm-withdraw" && state.atmStep === "service";
     const displayAmt = isFixed ? sc.amount : (state.selectedAmount || amounts[state.focusedIndex] || sc.amount);
 
     const ctxMerchant = document.getElementById("ctx-merchant");
@@ -232,6 +234,10 @@ window.SonicZK = window.SonicZK || {};
             if (posEl) posEl.textContent = idx === 0 ? "Kiri" : "Kanan";
             if (amtEl) amtEl.textContent = idx === 0 ? "Batal" : "Bayar";
           }
+        } else if (isServiceStep) {
+          btn.style.display = "flex";
+          if (posEl) posEl.textContent = idx === 0 ? "Kiri" : (idx === 1 ? "Tengah" : "Kanan");
+          if (amtEl) amtEl.textContent = idx === 0 ? "Tarik Tunai" : (idx === 1 ? "Cek Saldo" : "Transfer");
         } else {
           btn.style.display = "flex";
           if (posEl) posEl.textContent = idx === 0 ? "Kiri" : (idx === 1 ? "Tengah" : "Kanan");
@@ -323,6 +329,7 @@ window.SonicZK = window.SonicZK || {};
     if (!grid) return;
     const sc = getScenario();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    const isServiceStep = sc.id === "atm-withdraw" && state.atmStep === "service";
     grid.style.display = "grid";
     grid.style.gridTemplateColumns = isFixed ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
     const keys = window.SonicZK.DATA.SPATIAL_KEYPAD;
@@ -331,7 +338,11 @@ window.SonicZK = window.SonicZK || {};
       if (isFixed && idx === 1) return "";
       const classes = ["spatial-key"];
       if (idx === state.focusedIndex) classes.push("is-focused");
-      const cueText = isFixed ? (idx === 0 ? "Batal" : "Bayar") : formatIDR(amounts[idx] || k.amount);
+      const cueText = isFixed
+        ? (idx === 0 ? "Batal" : "Bayar")
+        : isServiceStep
+          ? (idx === 0 ? "Tarik Tunai" : (idx === 1 ? "Cek Saldo" : "Transfer"))
+          : formatIDR(amounts[idx] || k.amount);
       return (
         '<button type="button" class="' + classes.join(" ") + '" data-key-idx="' + idx + '" aria-label="' + k.label + ' ' + cueText + '">' +
           '<span class="key-label">' + k.label + '</span>' +
@@ -344,7 +355,6 @@ window.SonicZK = window.SonicZK || {};
       btn.addEventListener("click", function () {
         const idx = Number(btn.getAttribute("data-key-idx"));
         focusSpatialIndex(idx, true);
-        activateCurrentKey();
       });
     });
 
@@ -437,6 +447,7 @@ window.SonicZK = window.SonicZK || {};
     const sc = getScenario();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
     state.selectedAmount = sc.amount;
+    state.atmStep = sc.id === "atm-withdraw" ? "service" : "amount";
     state.amountConfirmed = false;
     state.localVerified = false;
     state.forceVerifyFail = false;
@@ -503,6 +514,7 @@ window.SonicZK = window.SonicZK || {};
     const node = keys[idx];
     const sc = getScenario();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    const isServiceStep = sc.id === "atm-withdraw" && state.atmStep === "service";
     const amounts = getMenuAmounts();
     const amt = isFixed ? sc.amount : (amounts[idx] || node.amount);
     state.selectedDir = node.dir;
@@ -510,7 +522,9 @@ window.SonicZK = window.SonicZK || {};
 
     const spokenText = isFixed
       ? (idx === 0 ? "Kiri, Batal" : "Kanan, Bayar " + formatIDR(sc.amount))
-      : (sc.id === "insufficient-balance" ? formatIDR(amt) : node.spoken);
+      : isServiceStep
+        ? (idx === 0 ? "Kiri, Tarik Tunai" : (idx === 1 ? "Tengah, Cek Saldo" : "Kanan, Transfer"))
+        : (sc.id === "insufficient-balance" ? formatIDR(amt) : node.spoken);
 
     if (playSound) {
       window.SonicZK.AudioEngine.unlock();
@@ -547,6 +561,22 @@ window.SonicZK = window.SonicZK || {};
       window.SonicZK.AudioEngine.playBoundaryKnock(-0.8);
       appendEventLog("GESTUR", "Kiri (Batal): transaksi dibatalkan.", "warn");
       resetSimulation();
+      return;
+    }
+    if (sc.id === "atm-withdraw" && state.atmStep === "service") {
+      if (state.focusedIndex === 1) {
+        const balText = "Saldo privat Anda " + formatIDR(state.walletBalance);
+        window.SonicZK.AudioEngine.playSpatialFocus({ dir: "center", pan: 0, pitch: 560, spoken: balText });
+        const vStatus = document.getElementById("m03-verify-status");
+        if (vStatus) vStatus.textContent = balText + " (privat, tidak dikirim ke ATM)";
+        appendEventLog("ATM", balText, "audio");
+        return;
+      }
+      state.atmStep = "amount";
+      state.focusedIndex = 1;
+      window.SonicZK.AudioEngine.playPinchClick(0, 560);
+      appendEventLog("ATM", "Layanan dipilih. Pilih nominal (Kiri/Tengah/Kanan).", "audio");
+      renderKeypad();
       return;
     }
     const keys = window.SonicZK.DATA.SPATIAL_KEYPAD;
