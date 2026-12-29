@@ -218,11 +218,25 @@ window.SonicZK = window.SonicZK || {};
 
     const m03Menu = document.getElementById("m03-dir-menu");
     if (m03Menu) {
-      m03Menu.style.display = isFixed ? "none" : "grid";
+      m03Menu.style.display = "grid";
+      m03Menu.style.gridTemplateColumns = isFixed ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
       const choices = m03Menu.querySelectorAll(".m-dir-choice");
       choices.forEach(function (btn, idx) {
+        const posEl = btn.querySelector(".m-dir-choice-pos");
         const amtEl = btn.querySelector(".m-dir-choice-amt");
-        if (amtEl && amounts[idx]) amtEl.textContent = formatIDR(amounts[idx]);
+        if (isFixed) {
+          if (idx === 1) {
+            btn.style.display = "none";
+          } else {
+            btn.style.display = "flex";
+            if (posEl) posEl.textContent = idx === 0 ? "Kiri" : "Kanan";
+            if (amtEl) amtEl.textContent = idx === 0 ? "Batal" : "Bayar";
+          }
+        } else {
+          btn.style.display = "flex";
+          if (posEl) posEl.textContent = idx === 0 ? "Kiri" : (idx === 1 ? "Tengah" : "Kanan");
+          if (amtEl && amounts[idx]) amtEl.textContent = formatIDR(amounts[idx]);
+        }
         btn.classList.toggle("is-focused", idx === state.focusedIndex);
         btn.classList.toggle("is-confirmed", state.amountConfirmed && idx === state.focusedIndex);
       });
@@ -231,7 +245,7 @@ window.SonicZK = window.SonicZK || {};
     if (fixedInfo) {
       fixedInfo.style.display = isFixed ? "block" : "none";
       if (isFixed) {
-        fixedInfo.innerHTML = "Tagihan kasir: <strong>" + formatIDR(sc.amount) + "</strong> — Lakukan Air Pinch (Oke) lalu verifikasi.";
+        fixedInfo.innerHTML = "Tagihan kasir: <strong>" + formatIDR(sc.amount) + "</strong> — Pilih Kanan untuk Bayar, atau Kiri untuk Batal.";
       }
     }
 
@@ -309,17 +323,19 @@ window.SonicZK = window.SonicZK || {};
     if (!grid) return;
     const sc = getScenario();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
-    grid.style.display = isFixed ? "none" : "grid";
+    grid.style.display = "grid";
+    grid.style.gridTemplateColumns = isFixed ? "repeat(2, 1fr)" : "repeat(3, 1fr)";
     const keys = window.SonicZK.DATA.SPATIAL_KEYPAD;
     const amounts = getMenuAmounts();
     grid.innerHTML = keys.map(function (k, idx) {
+      if (isFixed && idx === 1) return "";
       const classes = ["spatial-key"];
       if (idx === state.focusedIndex) classes.push("is-focused");
-      const amt = amounts[idx] || k.amount;
+      const cueText = isFixed ? (idx === 0 ? "Batal" : "Bayar") : formatIDR(amounts[idx] || k.amount);
       return (
-        '<button type="button" class="' + classes.join(" ") + '" data-key-idx="' + idx + '" aria-label="' + k.label + ' ' + formatIDR(amt) + '">' +
+        '<button type="button" class="' + classes.join(" ") + '" data-key-idx="' + idx + '" aria-label="' + k.label + ' ' + cueText + '">' +
           '<span class="key-label">' + k.label + '</span>' +
-          '<span class="key-cue">' + formatIDR(amt) + '</span>' +
+          '<span class="key-cue">' + cueText + '</span>' +
         '</button>'
       );
     }).join("");
@@ -421,14 +437,14 @@ window.SonicZK = window.SonicZK || {};
     const sc = getScenario();
     const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
     state.selectedAmount = sc.amount;
-    state.amountConfirmed = isFixed;
+    state.amountConfirmed = false;
     state.localVerified = false;
     state.forceVerifyFail = false;
     state.gestureSeq = [];
     state.pocketSeq = [];
     state.activeChallenge = window.SonicZK.ZKProver.createChallenge(sc.merchantId, sc.amount);
     state.lastProof = null;
-    state.focusedIndex = 1;
+    state.focusedIndex = isFixed ? 2 : 1;
 
     const vStatus = document.getElementById("m03-verify-status");
     if (vStatus) vStatus.textContent = "";
@@ -485,14 +501,16 @@ window.SonicZK = window.SonicZK || {};
     if (idx < 0 || idx >= keys.length) return;
     state.focusedIndex = idx;
     const node = keys[idx];
+    const sc = getScenario();
+    const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
     const amounts = getMenuAmounts();
-    const amt = amounts[idx] || node.amount;
+    const amt = isFixed ? sc.amount : (amounts[idx] || node.amount);
     state.selectedDir = node.dir;
     state.selectedAmount = amt;
 
-    const spokenText = getScenario().id === "insufficient-balance"
-      ? formatIDR(amt)
-      : node.spoken;
+    const spokenText = isFixed
+      ? (idx === 0 ? "Kiri, Batal" : "Kanan, Bayar " + formatIDR(sc.amount))
+      : (sc.id === "insufficient-balance" ? formatIDR(amt) : node.spoken);
 
     if (playSound) {
       window.SonicZK.AudioEngine.unlock();
@@ -523,10 +541,18 @@ window.SonicZK = window.SonicZK || {};
   function activateCurrentKey() {
     window.SonicZK.AudioEngine.unlock();
     if (!state.activeChallenge) startNfcHandshake();
+    const sc = getScenario();
+    const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    if (isFixed && state.focusedIndex === 0) {
+      window.SonicZK.AudioEngine.playBoundaryKnock(-0.8);
+      appendEventLog("GESTUR", "Kiri (Batal): transaksi dibatalkan.", "warn");
+      resetSimulation();
+      return;
+    }
     const keys = window.SonicZK.DATA.SPATIAL_KEYPAD;
     const node = keys[state.focusedIndex] || keys[1];
     const amounts = getMenuAmounts();
-    const amt = amounts[state.focusedIndex] || node.amount;
+    const amt = isFixed ? sc.amount : (amounts[state.focusedIndex] || node.amount);
 
     state.selectedAmount = amt;
     state.amountConfirmed = true;
