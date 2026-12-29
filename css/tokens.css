@@ -1,0 +1,238 @@
+/* ==========================================================================
+   SONIC-ZK Design System Tokens — Figma Editorial Palette
+   Warm Parchment + Deep Plum + Obsidian Privacy Mode + High-Contrast AAA
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces (Matched to Figma UI) */
+  --bg-canvas: #EFEAE4;
+  --bg-surface: #F7F3EE;
+  --bg-surface-card: #FFFFFF;
+  --bg-surface-sand: #EAE2D8;
+  --bg-surface-blush: #F1E8ED;
+  --bg-surface-elevated: #FAF7F3;
+  --bg-surface-glass: rgba(247, 243, 238, 0.90);
+  --bg-input: #FFFFFF;
+
+  /* True Black Privacy Surfaces (Screen 03 & ATM Screen B) */
+  --bg-privacy: #121112;
+  --bg-privacy-elevated: #1C1A1B;
+  --border-privacy: #342E31;
+  --text-privacy-primary: #F3EEF0;
+  --text-privacy-secondary: #9F969A;
+
+  /* Borders & Hairlines */
+  --border-subtle: #E3DAD0;
+  --border-default: #D2C7BC;
+  --border-strong: #4E3342;
+
+  /* Typography */
+  --text-primary: #1F181B;
+  --text-secondary: #685D62;
+  --text-muted: #84777C;
+  --text-inverse: #F7F3EE;
+
+  /* Figma Signature Accents */
+  --accent-plum: #4E3342;
+  --accent-plum-hover: #3C2532;
+  --accent-plum-soft: rgba(78, 51, 66, 0.10);
+  --accent-plum-glow: rgba(78, 51, 66, 0.22);
+
+  --accent-mauve: #967486;
+  --accent-mauve-soft: rgba(150, 116, 134, 0.16);
+
+  --accent-terracotta: #A83E2B;
+  --accent-terracotta-hover: #8D3121;
+  --accent-terracotta-soft: rgba(168, 62, 43, 0.12);
+
+  --accent-emerald: #1F6E53;
+  --accent-emerald-soft: rgba(31, 110, 83, 0.12);
+
+  --accent-amber: #9A5E14;
+  --accent-amber-soft: rgba(154, 94, 20, 0.12);
+
+  /* Aliases for semantic badges/JS references */
+  --accent-cyan: #4E3342;
+  --accent-cyan-soft: rgba(78, 51, 66, 0.10);
+  --accent-coral: #A83E2B;
+  --accent-coral-soft: rgba(168, 62, 43, 0.12);
+  --accent-violet: #6B4C5E;
+  --accent-violet-soft: rgba(107, 76, 94, 0.12);
+
+  /* Font Families */
+  --font-sans: "Inter", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type Scale */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 0.94rem;
+  --fs-md: 1.05rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5rem;
+  --fs-2xl: clamp(1.65rem, 2.4vw, 2.15rem);
+
+  /* Radii (Crisp Editorial) */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 9999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(31, 24, 27, 0.06);
+  --shadow-sm: 0 4px 14px rgba(31, 24, 27, 0.06);
+  --shadow-md: 0 14px 36px rgba(31, 24, 27, 0.10);
+  --shadow-device: 0 22px 54px rgba(31, 24, 27, 0.14), 0 0 0 1px rgba(31, 24, 27, 0.08);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --tr-fast: 150ms var(--ease-out);
+  --tr-base: 240ms var(--ease-out);
+}
+
+/* WCAG AAA High-Contrast Theme Override */
+[data-theme="high-contrast"] {
+  --bg-canvas: #000000;
+  --bg-surface: #0A0A0A;
+  --bg-surface-card: #121212;
+  --bg-surface-sand: #1A1A1A;
+  --bg-surface-blush: #141414;
+  --bg-surface-elevated: #161616;
+  --bg-surface-glass: rgba(0, 0, 0, 0.96);
+  --bg-input: #000000;
+
+  --bg-privacy: #000000;
+  --bg-privacy-elevated: #121212;
+  --border-privacy: #FFFFFF;
+  --text-privacy-primary: #FFFFFF;
+  --text-privacy-secondary: #F0F0F0;
+
+  --border-subtle: #8C8C8C;
+  --border-default: #D4D4D4;
+  --border-strong: #00FFFF;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #F5F5F5;
+  --text-muted: #E0E0E0;
+  --text-inverse: #000000;
+
+  --accent-plum: #00FFFF;
+  --accent-plum-hover: #66FFFF;
+  --accent-plum-soft: rgba(0, 255, 255, 0.18);
+  --accent-plum-glow: rgba(0, 255, 255, 0.45);
+
+  --accent-mauve: #FFDD00;
+  --accent-mauve-soft: rgba(255, 221, 0, 0.18);
+
+  --accent-terracotta: #FF5964;
+  --accent-terracotta-hover: #FF757E;
+  --accent-terracotta-soft: rgba(255, 89, 100, 0.24);
+
+  --accent-emerald: #00FF99;
+  --accent-emerald-soft: rgba(0, 255, 153, 0.20);
+
+  --accent-amber: #FFDD00;
+  --accent-amber-soft: rgba(255, 221, 0, 0.20);
+
+  --accent-cyan: #00FFFF;
+  --accent-cyan-soft: rgba(0, 255, 255, 0.18);
+  --accent-coral: #FF5964;
+  --accent-coral-soft: rgba(255, 89, 100, 0.24);
+  --accent-violet: #E9D5FF;
+  --accent-violet-soft: rgba(233, 213, 255, 0.20);
+}
+
+/* Base Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background-color: var(--bg-canvas);
+  overflow-x: hidden;
+}
+
+img, svg, canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--accent-plum);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent-plum);
+  outline-offset: 2px;
+}
+
+[data-theme="high-contrast"] :focus-visible {
+  outline: 3px solid #FFDD00;
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 1000;
+  padding: 0.6rem 1rem;
+  background: var(--accent-plum);
+  color: var(--text-inverse);
+  font-weight: 700;
+  border-radius: var(--radius-sm);
+  transition: top var(--tr-fast);
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
