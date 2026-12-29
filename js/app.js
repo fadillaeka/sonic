@@ -542,6 +542,10 @@ window.SonicZK = window.SonicZK || {};
 
   function moveFocus(direction) {
     window.SonicZK.AudioEngine.unlock();
+    const sc = getScenario();
+    const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+    if (isFixed && direction === "center") return;
+
     let nextIdx = state.focusedIndex;
     if (direction === "left") nextIdx = 0;
     else if (direction === "center") nextIdx = 1;
@@ -564,14 +568,6 @@ window.SonicZK = window.SonicZK || {};
       return;
     }
     if (sc.id === "atm-withdraw" && state.atmStep === "service") {
-      if (state.focusedIndex === 1) {
-        const balText = "Saldo privat Anda " + formatIDR(state.walletBalance);
-        window.SonicZK.AudioEngine.playSpatialFocus({ dir: "center", pan: 0, pitch: 560, spoken: balText });
-        const vStatus = document.getElementById("m03-verify-status");
-        if (vStatus) vStatus.textContent = balText + " (privat, tidak dikirim ke ATM)";
-        appendEventLog("ATM", balText, "audio");
-        return;
-      }
       state.atmStep = "amount";
       state.focusedIndex = 1;
       window.SonicZK.AudioEngine.playPinchClick(0, 560);
@@ -706,6 +702,7 @@ window.SonicZK = window.SonicZK || {};
     state.autoDemoActive = false;
     stopSessionTimer();
     state.isProving = false;
+    state.atmStep = getScenario().id === "atm-withdraw" ? "service" : "amount";
     state.amountConfirmed = false;
     state.localVerified = false;
     state.forceVerifyFail = false;
@@ -1203,8 +1200,10 @@ window.SonicZK = window.SonicZK || {};
     // Init modules
     window.SonicZK.ArchitectureView.init();
     window.SonicZK.RadarView.init("radar-canvas", function (idx) {
+      const sc = getScenario();
+      const isFixed = sc.id === "cafe-public" || sc.id === "minimarket";
+      if (isFixed && idx === 1) return;
       focusSpatialIndex(idx, true);
-      activateCurrentKey();
     });
     window.SonicZK.RadarView.initWaveform("session-waveform-canvas");
     window.SonicZK.GestureEngine.init("gesture-canvas", handleGestureAction);

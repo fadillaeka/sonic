@@ -17,6 +17,8 @@ window.SonicZK = window.SonicZK || {};
   let gesturePulse = 0;
   let offsetX = 0;
   let offsetY = 0;
+  let targetOffsetX = 0;
+  let targetOffsetY = 0;
   let pinchAmount = 0;
   let pointerStart = null;
   let onGestureCallback = null;
@@ -96,8 +98,8 @@ window.SonicZK = window.SonicZK || {};
     ctx.fillStyle = coneGrad;
     ctx.fill();
 
-    offsetX *= 0.92;
-    offsetY *= 0.92;
+    offsetX += (targetOffsetX - offsetX) * 0.22;
+    offsetY += (targetOffsetY - offsetY) * 0.22;
     pinchAmount *= 0.90;
     gesturePulse *= 0.92;
 
@@ -204,11 +206,11 @@ window.SonicZK = window.SonicZK || {};
     triggerVisual: function (type, hapticChannel) {
       gesturePulse = 1.0;
 
-      if (type === "left") { activeGesture = "Geser Kiri"; offsetX = -1.0; }
-      else if (type === "center") { activeGesture = "Geser Tengah"; offsetX = 0.0; offsetY = 0.25; }
-      else if (type === "right") { activeGesture = "Geser Kanan"; offsetX = 1.0; }
+      if (type === "left") { activeGesture = "Geser Kiri"; targetOffsetX = -1.0; targetOffsetY = 0.0; }
+      else if (type === "center") { activeGesture = "Geser Tengah"; targetOffsetX = 0.0; targetOffsetY = 0.0; }
+      else if (type === "right") { activeGesture = "Geser Kanan"; targetOffsetX = 1.0; targetOffsetY = 0.0; }
       else if (type === "pinch") { activeGesture = "Air Pinch (Oke)"; pinchAmount = 1.0; }
-      else { activeGesture = "Idle"; }
+      else { activeGesture = "Idle"; targetOffsetX = 0.0; targetOffsetY = 0.0; }
 
       if (hapticChannel) pulseHaptics(hapticChannel);
 
