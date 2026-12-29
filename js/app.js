@@ -1028,7 +1028,13 @@ window.SonicZK = window.SonicZK || {};
     const btnM03Auth = document.getElementById("btn-m03-authorize");
     if (btnM03Auth) {
       btnM03Auth.addEventListener("click", function () {
+        const sc = getScenario();
         const vStatus = document.getElementById("m03-verify-status");
+        if (sc.id === "atm-withdraw" && state.atmStep === "service") {
+          activateCurrentKey();
+          if (vStatus) vStatus.textContent = "Pilih nominal dulu, lalu verifikasi di sini.";
+          return;
+        }
         state.forceVerifyFail = false;
         state.localVerified = true;
         if (state.authMethod === "fingerprint") {
